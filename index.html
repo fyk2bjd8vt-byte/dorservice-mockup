@@ -1,0 +1,1618 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="cache-control" content="no-store">
+<meta name="theme-color" content="#EEF3F9">
+<title>ДорСервис — прототип мобильного приложения (PWA)</title>
+<style>
+:root{
+  --bg:#EEF3F9;
+  --app:#F4F7FB;
+  --surface:#FFFFFF;
+  --ink:#0F2238;
+  --ink-2:#50617A;
+  --ink-3:#8494AA;
+  --line:#E2E9F2;
+  --line-2:#EDF2F8;
+  --blue:#2563EB;
+  --blue-d:#1A4FD0;
+  --blue-soft:#E9F0FF;
+  --green:#0E9F6E;
+  --green-soft:#E2F6EF;
+  --amber:#BE7608;
+  --amber-soft:#FDF2DD;
+  --red:#D94B4B;
+  --red-soft:#FCEBEB;
+  --violet:#6A54C4;
+  --violet-soft:#EFECFA;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#F2F6FB 0%,#EAF0F7 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.mono{font-family:var(--mono)}
+
+/* ===== Presentation ===== */
+.stage{
+  max-width:1140px;margin:0 auto;min-height:100vh;
+  display:grid;grid-template-columns:minmax(0,1fr) 420px;
+  gap:52px;padding:36px 32px;align-items:center;
+}
+.side{max-width:560px}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:99px;
+  background:#fff;border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--ink-2);
+}
+.kicker i{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.brand{display:flex;align-items:center;gap:11px;margin-top:18px}
+.brand-mark{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:var(--blue);color:#fff;flex:0 0 auto;box-shadow:0 6px 14px rgba(37,99,235,.22);
+}
+.brand-mark .ic{width:22px;height:22px;stroke-width:1.9}
+.brand b{display:block;font-size:18px;letter-spacing:-.01em}
+.brand div span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px}
+.side h1{font-size:30px;line-height:1.15;letter-spacing:-.025em;font-weight:750;margin:22px 0 10px;max-width:470px}
+.lead{font-size:14px;line-height:1.55;color:var(--ink-2);margin:0;max-width:480px}
+.screens{margin-top:22px}
+.screens .grp{
+  font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-3);margin:14px 0 5px 4px;
+}
+.screen-btn{
+  display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;
+  padding:8px 10px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--ink-2);
+  cursor:pointer;text-align:left;transition:background .12s,color .12s,box-shadow .12s;
+}
+.screen-btn .num{
+  width:24px;height:24px;border-radius:7px;background:#E3EAF4;display:grid;place-items:center;
+  font-family:var(--mono);font-size:10px;font-weight:600;color:var(--ink-3);flex:0 0 auto;
+}
+.screen-btn:hover{background:rgba(255,255,255,.7);color:var(--ink)}
+.screen-btn.active{background:#fff;color:var(--blue);box-shadow:0 5px 14px rgba(15,34,56,.07)}
+.screen-btn.active .num{background:var(--blue);color:#fff}
+.note{
+  margin-top:16px;background:rgba(255,255,255,.7);border:1px solid var(--line);
+  border-radius:14px;padding:11px 13px;max-width:480px;
+}
+.note b{display:block;font-size:12px;margin-bottom:2px}
+.note span{font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.specs{
+  margin:16px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;max-width:480px;
+}
+.specs dt{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.specs dd{margin:2px 0 0;font-size:11.5px;color:var(--ink-2)}
+
+/* ===== Device ===== */
+.device-wrap{display:flex;justify-content:center}
+.device{
+  position:relative;width:400px;height:848px;border-radius:50px;padding:10px;
+  background:linear-gradient(160deg,#1D2836,#0E1824);
+  box-shadow:0 34px 70px rgba(15,34,56,.24), 0 8px 20px rgba(15,34,56,.16), inset 0 0 0 1px rgba(255,255,255,.08);
+  transform-origin:center center;
+}
+.device-inner{
+  position:relative;width:100%;height:100%;border-radius:40px;overflow:hidden;
+  background:var(--app);isolation:isolate;
+}
+.statusbar{
+  position:absolute;top:0;left:0;right:0;height:50px;padding:14px 24px 0;
+  display:flex;align-items:flex-start;justify-content:space-between;z-index:40;pointer-events:none;
+}
+.sb-time{font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
+.sb-icons{display:flex;align-items:center;gap:5px;color:var(--ink)}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:100px;height:28px;border-radius:18px;background:#0D1723;z-index:45}
+.home-indicator{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:112px;height:4px;border-radius:3px;background:rgba(15,34,56,.22);z-index:50;pointer-events:none}
+
+/* ===== Screens ===== */
+.screen{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  padding:56px 16px 28px;background:var(--app);
+  opacity:0;visibility:hidden;transform:translateY(6px);
+  transition:opacity .18s ease, transform .18s ease, visibility .18s;
+  scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{opacity:1;visibility:visible;transform:none}
+.screen.has-tab{padding-bottom:104px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 14px}
+.page-head h2{margin:0;font-size:21px;font-weight:750;letter-spacing:-.02em}
+.page-head .date{font-size:11px;color:var(--ink-3);font-weight:600}
+.nav-head{display:flex;align-items:center;gap:8px;margin:2px 0 16px}
+.nav-head h2{flex:1;margin:0;text-align:center;font-size:17px;font-weight:750;letter-spacing:-.01em}
+.nav-spacer{width:36px;flex:0 0 auto}
+.nav-head .h-meta{font-family:var(--mono);font-size:10px;color:var(--ink-3);white-space:nowrap;flex:0 0 auto}
+.icon-btn{
+  width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;color:var(--ink);cursor:pointer;position:relative;padding:0;
+  transition:background .12s;
+}
+.icon-btn:hover{background:var(--line-2)}
+.icon-btn .ic{width:18px;height:18px}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:var(--red);border:1.5px solid #fff}
+
+/* ===== Common ===== */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(15,34,56,.035)}
+.link{border:0;background:none;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap}
+.link:hover{color:var(--blue-d)}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:48px;
+  border-radius:13px;border:1px solid transparent;font-size:15px;font-weight:700;cursor:pointer;
+  transition:background .12s, transform .1s;padding:0 14px;-webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.985)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 7px 16px rgba(37,99,235,.24)}
+.btn-primary:hover{background:var(--blue-d)}
+.btn-soft{background:var(--blue-soft);color:var(--blue)}
+.btn-soft:hover{background:#DCE8FF}
+.btn-outline{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn-outline:hover{background:var(--line-2)}
+.btn-sm{height:34px;width:auto;padding:0 12px;font-size:12.5px;border-radius:10px}
+.btn-xl{height:54px;border-radius:15px;font-size:16px}
+.tag{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;
+  font-size:10.5px;font-weight:700;white-space:nowrap;
+}
+.tag::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.tag-active{background:var(--amber-soft);color:var(--amber)}
+.tag-planned{background:var(--blue-soft);color:var(--blue)}
+.tag-need{background:var(--red-soft);color:var(--red)}
+.tag-done{background:var(--green-soft);color:var(--green)}
+.bar{height:6px;background:#E9EEF5;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .3s ease}
+.bar i.green{background:#18A877}
+.bar i.amber{background:#E39A24}
+.bar i.red{background:#E06565}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:18px 2px 8px}
+.sec-head h3{margin:0;font-size:14px;font-weight:750;letter-spacing:-.005em}
+.sec-head .hint{font-size:11px;color:var(--ink-3);font-weight:600}
+
+/* ===== Login ===== */
+.login-wrap{display:flex;flex-direction:column;min-height:100%;padding-top:30px}
+.login-logo{
+  width:58px;height:58px;border-radius:17px;display:grid;place-items:center;
+  background:var(--blue);color:#fff;box-shadow:0 12px 26px rgba(37,99,235,.26);margin-bottom:14px;
+}
+.login-logo .ic{width:30px;height:30px;stroke-width:1.9}
+.login-name{font-size:24px;font-weight:750;letter-spacing:-.02em}
+.login-tag{font-size:12.5px;color:var(--ink-2);margin:4px 0 22px}
+.login-form{display:flex;flex-direction:column;gap:13px}
+.field{display:block}
+.field > span{
+  display:block;font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:5px;
+}
+.field input{
+  width:100%;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  padding:0 12px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;
+}
+.field input:focus{border-color:var(--blue)}
+.code-row{display:flex;align-items:center;gap:7px}
+.code-box{
+  width:42px;height:48px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+  display:grid;place-items:center;font-family:var(--mono);font-size:17px;font-weight:600;color:var(--ink);
+  line-height:1;padding:0;
+}
+.code-hint{font-size:11px;color:var(--ink-3);margin-left:4px;line-height:1.3}
+.login-note{font-size:11.5px;color:var(--ink-3);line-height:1.45;margin:2px 0 0}
+.login-foot{margin-top:auto;padding-top:24px;font-size:10.5px;color:var(--ink-3);text-align:center}
+
+/* ===== Home ===== */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.who{display:flex;align-items:center;gap:10px}
+.avatar{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:800;flex:0 0 auto;
+}
+.who b{display:block;font-size:15px;font-weight:750;letter-spacing:-.01em;line-height:1.2}
+.who span{display:block;font-size:11px;color:var(--ink-3);margin-top:1px}
+
+/* Weather banner */
+.weather-card{
+  position:relative;overflow:hidden;margin-bottom:11px;border-radius:16px;
+  border:1px solid #CFE1F8;
+  background:linear-gradient(135deg,#DFEDFF 0%,#EEF6FF 58%,#F8FBFF 100%);
+  padding:12px 13px 10px;
+}
+.weather-main{position:relative;z-index:1;display:flex;align-items:center;gap:11px}
+.w-temp{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1;color:#12365F;flex:0 0 auto}
+.w-desc b{display:block;font-size:12px;font-weight:700;color:#12365F}
+.w-desc span{display:block;font-size:10.5px;color:#41668F;margin-top:1px}
+.w-badge{
+  margin-left:auto;background:rgba(255,255,255,.78);border:1px solid #C7DCF6;border-radius:10px;
+  padding:5px 8px;font-size:10px;font-weight:700;color:#2B5A96;text-align:center;line-height:1.25;flex:0 0 auto;
+}
+.w-badge span{display:block;font-weight:600;font-size:8.5px;color:#6B8CB5}
+.w-flake{
+  position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;
+  background:rgba(120,165,225,.55);pointer-events:none;opacity:0;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-10px) translateX(0);opacity:0}
+  18%{opacity:.9}
+  100%{transform:translateY(78px) translateX(-12px);opacity:0}
+}
+.w-extra{
+  position:relative;z-index:1;display:none;margin-top:9px;padding-top:8px;
+  border-top:1px solid rgba(150,186,232,.45);font-size:10.5px;line-height:1.5;color:#365E90;
+}
+.weather-card.open .w-extra{display:block}
+.w-extra b{color:#1F446F}
+.w-toggle{
+  position:relative;z-index:1;margin-top:8px;width:100%;border:0;background:none;padding:0;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font:inherit;font-size:10px;font-weight:700;color:#3A679E;cursor:pointer;
+}
+.w-toggle .w-arrow{transition:transform .18s}
+.weather-card.open .w-toggle .w-arrow{transform:rotate(180deg)}
+
+.notice{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px;
+  background:var(--amber-soft);border:1px solid #F5DDB6;border-radius:13px;
+}
+.notice.red{background:var(--red-soft);border-color:#F3C6C6}
+.notice .n-tx{flex:1;min-width:0}
+.notice b{display:block;font-size:12px}
+.notice .n-sub{display:block;font-size:11px;color:var(--ink-2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notice.red .n-sub{color:#96504F}
+.notice .link{font-size:11.5px}
+.shift-card{padding:14px 14px 15px;margin-bottom:10px}
+.shift-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.shift-title{font-size:20px;font-weight:750;letter-spacing:-.02em;line-height:1.2;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.shift-sub{font-size:12px;color:var(--ink-2);line-height:1.45;margin:5px 0 13px}
+.shift-card.on{background:#F3FBF7;border-color:#C9EBDD}
+.timer{
+  font-family:var(--mono);font-size:14px;font-weight:600;color:#0B8A5F;
+  background:var(--green-soft);border-radius:9px;padding:3px 8px;
+}
+.shift-actions{display:grid;grid-template-columns:1fr 1.55fr;gap:7px}
+.shift-actions .btn{height:48px}
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+.quick-btn{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;
+  background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left;
+  transition:background .12s, transform .1s;-webkit-tap-highlight-color:transparent;
+}
+.quick-btn:hover{background:#FAFCFF}
+.quick-btn:active{transform:scale(.985)}
+.qi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.qi .ic{width:16px;height:16px}
+.qi.blue{background:var(--blue-soft);color:var(--blue)}
+.qi.amber{background:var(--amber-soft);color:var(--amber)}
+.quick-btn b{display:block;font-size:11.5px;font-weight:750;line-height:1.2}
+.quick-btn span{display:block;font-size:9.5px;color:var(--ink-3);margin-top:1px}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);background:#fff;
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:2px;
+}
+.stats div{padding:10px 12px;border-right:1px solid var(--line-2)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.stats span{font-size:10px;color:var(--ink-3);font-weight:600;display:block;margin-top:1px}
+.list-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mini-task{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line-2);cursor:pointer}
+.mini-task:last-child{border-bottom:0}
+.mini-task:hover{background:#FAFCFF}
+.mt-num{font-family:var(--mono);font-size:10px;color:var(--ink-3);flex:0 0 auto}
+.mt-tx{flex:1;min-width:0}
+.mt-tx b{display:block;font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-tx span{display:block;font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.crew{padding:12px 14px}
+.crew-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.crew-top b{font-size:13px;font-weight:750}
+.crew-top span{font-size:11px;color:var(--ink-3);font-weight:600}
+.crew-line{display:flex;align-items:center;gap:10px}
+.avatars{display:flex;align-items:center;flex:0 0 auto}
+.avatars span{
+  width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:800;
+  background:var(--blue-soft);color:var(--blue);border:2px solid #fff;margin-left:-7px;
+}
+.avatars span:first-child{margin-left:0}
+.avatars span:nth-child(2){background:#FDF0DC;color:#9A6A16}
+.avatars span:nth-child(3){background:#E3F6EC;color:#1B7C54}
+.avatars span:nth-child(4){background:#EFECFA;color:#6A51C4}
+.avatars span:last-child{background:#EDF1F7;color:var(--ink-2)}
+.crew-meta{font-size:11px;color:var(--ink-2);line-height:1.4}
+
+/* ===== Check-in ===== */
+.check-intro{margin:2px 0 14px}
+.check-intro h3{margin:0 0 4px;font-size:18px;font-weight:750;letter-spacing:-.015em}
+.check-intro p{margin:0;font-size:12px;color:var(--ink-2);line-height:1.5}
+.kv{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:11px}
+.kv-row{display:flex;justify-content:space-between;gap:12px;padding:10px 13px;border-bottom:1px solid var(--line-2);font-size:12px}
+.kv-row:last-child{border-bottom:0}
+.kv-row span{color:var(--ink-2)}
+.kv-row b{font-weight:650;text-align:right}
+.checklist{display:flex;flex-direction:column;gap:7px;margin-bottom:11px}
+.check-item{
+  display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;
+  border:1.5px solid var(--line);background:#fff;border-radius:13px;
+  font-size:13px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer;transition:.13s;
+  -webkit-tap-highlight-color:transparent;
+}
+.check-item:hover{border-color:#CBD8E8}
+.check-box{
+  width:21px;height:21px;border-radius:6px;border:1.5px solid #C3CFDE;display:grid;place-items:center;
+  color:#fff;flex:0 0 auto;transition:.13s;
+}
+.check-box .ic{width:13px;height:13px;opacity:0;stroke-width:2.4}
+.check-item.done{border-color:#BFE7D6;background:#F4FBF8}
+.check-item.done .check-box{background:#12A26F;border-color:#12A26F}
+.check-item.done .check-box .ic{opacity:1}
+.check-item.miss{border-color:#EBAAAA;background:#FFF6F6;animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tip{
+  display:flex;gap:9px;background:#F0F6FF;border:1px solid #D6E5FD;border-radius:13px;
+  padding:11px 12px;margin-bottom:14px;font-size:11.5px;line-height:1.5;color:#33527C;
+}
+.tip .ic{width:16px;height:16px;color:var(--blue);margin-top:1px}
+.tip b{display:block;color:#1D3F70;font-size:11.5px;margin-bottom:1px}
+.micro{font-size:11px;color:var(--ink-3);text-align:center;margin:9px 0 0}
+
+/* ===== Tasks ===== */
+.progress-card{padding:13px 14px;margin-bottom:12px}
+.pb-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.pb-row span{font-size:12px;font-weight:650}
+.pb-row b{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--blue)}
+.seg{display:flex;background:#E6EDF6;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg-btn{flex:1;border:0;background:transparent;font-size:11.5px;font-weight:700;color:var(--ink-2);padding:8px 4px;border-radius:9px;cursor:pointer;transition:.13s}
+.seg-btn.active{background:#fff;color:var(--ink);box-shadow:0 2px 7px rgba(15,34,56,.09)}
+.task{padding:13px;margin-bottom:9px}
+.task.finished{background:#FAFBFD}
+.task-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.task-no{font-family:var(--mono);font-size:9.5px;color:var(--ink-3)}
+.flag-new{font-size:9.5px;font-weight:700;color:var(--violet);background:var(--violet-soft);padding:2px 6px;border-radius:5px}
+.task-title{font-size:14px;font-weight:750;line-height:1.3}
+.task-place{font-size:11.5px;color:var(--ink-2);margin-top:3px;line-height:1.35}
+.task-meta{font-size:10.5px;color:var(--ink-3);margin-top:6px;font-weight:600}
+.task-foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:10px}
+.task-done-note{font-size:10.5px;color:var(--ink-3);font-weight:600}
+.empty{padding:24px 12px;text-align:center;font-size:12px;color:var(--ink-3);background:#fff;border:1px dashed var(--line);border-radius:13px}
+
+/* ===== Map ===== */
+.map-card{padding:13px;margin-bottom:4px}
+.map-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.map-head b{font-size:13px;font-weight:750}
+.map-head span{font-size:10.5px;color:var(--ink-3);font-weight:600}
+.cluster-map{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--line-2)}
+.cluster-map text{font-family:inherit}
+.sg{cursor:pointer}
+.sg:active path{opacity:.85}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:9px 1px 8px;font-size:10px;color:var(--ink-2);font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.lg-green{background:#8EDBB9}.lg-amber{background:#F1C36E}.lg-red{background:#EFA6AA}.lg-blue{background:var(--blue)}
+.map-note{display:flex;gap:6px;font-size:10.5px;line-height:1.45;color:var(--ink-3);margin:0;padding-top:9px;border-top:1px solid var(--line-2)}
+.map-note .ic{width:13px;height:13px;margin-top:1px}
+.sector-row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:11px 13px;border-bottom:1px solid var(--line-2)}
+.sector-row:last-child{border-bottom:0}
+.sector-row b{font-size:12.5px;font-weight:700}
+.sector-row .sub{grid-column:1;font-size:10.5px;color:var(--ink-3);font-weight:600}
+.sector-row .tag{grid-column:2;grid-row:1 / span 2;align-self:center}
+.sector-row .bar{grid-column:1 / -1;margin-top:6px}
+
+/* ===== Finish ===== */
+.check-hero{display:flex;align-items:center;gap:11px;margin:0 0 14px}
+.check-hero .ch-ic{width:48px;height:48px;border-radius:14px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;flex:0 0 auto}
+.check-hero .ch-ic .ic{width:22px;height:22px;stroke-width:2.2}
+.check-hero b{display:block;font-size:16px;font-weight:750;letter-spacing:-.01em}
+.check-hero span{display:block;font-size:11.5px;color:var(--ink-2);margin-top:2px}
+.sum-card{padding:13px 14px;margin-bottom:11px}
+.sum-top{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding-bottom:10px;border-bottom:1px solid var(--line-2)}
+.sum-top span{color:var(--ink-2)}
+.sum-top b{font-family:var(--mono);font-size:11px;font-weight:500}
+.sum-nums{display:grid;grid-template-columns:repeat(3,1fr);padding-top:11px;gap:7px}
+.sum-nums div{background:#F5F8FC;border-radius:11px;padding:8px 4px;text-align:center}
+.sum-nums b{display:block;font-family:var(--mono);font-size:15px;font-weight:600}
+.sum-nums span{font-size:10px;color:var(--ink-3);font-weight:600}
+.done-list{padding:2px 13px;margin-bottom:11px}
+.done-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:11.5px}
+.done-row:last-child{border-bottom:0}
+.done-row span{color:var(--ink-2)}
+.done-row b{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink-3)}
+.xfer{padding:13px 14px;margin-bottom:11px}
+.xfer-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.xfer-top b{display:block;font-size:12.5px}
+.xfer-top span{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
+.xfer-note{font-size:11px;color:var(--ink-2);line-height:1.45;margin:8px 0 0}
+.switch{width:44px;height:26px;border-radius:99px;background:#D3DDE9;border:0;position:relative;cursor:pointer;flex:0 0 auto;transition:.16s;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(15,34,56,.22);transition:.16s}
+.switch.on{background:#12A26F}
+.switch.on::after{left:21px}
+
+/* ===== Profile ===== */
+.prof-head{display:flex;align-items:center;gap:11px;padding:14px;margin-bottom:11px}
+.prof-ava{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-size:15px;font-weight:800;flex:0 0 auto}
+.prof-head b{display:block;font-size:14px;font-weight:750}
+.prof-head span{display:block;font-size:11px;color:var(--ink-3);margin-top:2px}
+.prof-list{padding:2px 13px}
+.prof-row{
+  display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line-2);
+  width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;
+  font-size:12px;color:var(--ink);cursor:pointer;
+}
+.prof-row:last-child{border-bottom:0}
+.prof-row.static{cursor:default}
+.pr-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.pr-ic .ic{width:17px;height:17px}
+.pr-ic.blue{background:var(--blue-soft);color:var(--blue)}
+.pr-ic.green{background:var(--green-soft);color:var(--green)}
+.pr-ic.amber{background:var(--amber-soft);color:var(--amber)}
+.pr-ic.violet{background:var(--violet-soft);color:var(--violet)}
+.pr-tx{flex:1;min-width:0}
+.pr-tx b{display:block;font-weight:700;font-size:12px}
+.pr-tx span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.pr-chev{color:var(--ink-3)}
+.pr-chev .ic{width:15px;height:15px}
+
+/* ===== Dispatcher ===== */
+.dsum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.dsum div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.dsum b{display:block;font-family:var(--mono);font-size:17px;font-weight:600}
+.dsum span{font-size:10px;color:var(--ink-3);font-weight:600}
+.ds-card{overflow:hidden}
+.dsec{padding:11px 13px;border-bottom:1px solid var(--line-2)}
+.dsec:last-child{border-bottom:0}
+.dsec-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+.dsec-top b{font-size:12.5px;font-weight:700}
+.dsec-sub{font-size:10.5px;color:var(--ink-3);font-weight:600;margin-bottom:7px}
+.dsec-crew{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--ink-2)}
+.crew-tx{font-weight:600}
+.crew-tx b{color:var(--blue);font-weight:750}
+.crew-empty{color:var(--red);font-weight:650;font-size:11px}
+
+/* ===== Manager ===== */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.kpi b{display:block;font-family:var(--mono);font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-bottom:2px}
+.kpi span{display:block;font-size:10px;color:var(--ink-3);font-weight:600;line-height:1.35}
+.kpi.hl{background:#F2FBF7;border-color:#CBEBDD}
+.kpi.hl b{color:#0B8A5F}
+.week-card{padding:13px 14px;margin-bottom:11px}
+.wc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.wc-head b{font-size:12.5px;font-weight:750}
+.wc-head span{font-size:10.5px;color:var(--ink-3);font-weight:600}
+.heat{display:grid;grid-template-columns:88px repeat(7,1fr);gap:4px;align-items:center}
+.heat-head span{font-size:9px;font-weight:700;color:var(--ink-3);text-align:center;text-transform:uppercase}
+.heat-name{font-size:10px;font-weight:650;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc{height:22px;border-radius:6px}
+.hc.g{background:#D8F0E2}
+.hc.a{background:#FDEFD5}
+.hc.r{background:#FBE1E1}
+.hc.today{box-shadow:inset 0 0 0 2px var(--blue)}
+.heat-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:9.5px;color:var(--ink-2);font-weight:600}
+.heat-legend span{display:inline-flex;align-items:center;gap:4px}
+.journal{padding:13px 14px;margin-bottom:10px}
+.j-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.j-ic{width:36px;height:36px;border-radius:11px;background:var(--violet-soft);color:var(--violet);display:grid;place-items:center;flex:0 0 auto}
+.j-ic .ic{width:18px;height:18px}
+.j-head b{display:block;font-size:12.5px;font-weight:750}
+.j-head span{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.j-table{background:#F6F8FC;border-radius:11px;padding:2px 10px;margin-bottom:9px}
+.j-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:10.5px}
+.j-row:last-child{border-bottom:0}
+.j-row span{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j-row b{font-family:var(--mono);font-size:9.5px;font-weight:500;white-space:nowrap}
+.j-more{font-size:10px;line-height:1.45;color:var(--ink-3);margin:0 0 9px}
+.j-actions{display:flex;gap:6px}
+.j-actions .btn{flex:1;height:36px;font-size:11.5px;white-space:nowrap;padding:0 8px}
+
+/* ===== Sheet & toast ===== */
+.sheet-backdrop{position:absolute;inset:0;background:rgba(12,24,40,.42);opacity:0;pointer-events:none;transition:.2s;z-index:70;backdrop-filter:blur(2px)}
+.sheet-backdrop.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;
+  padding:9px 15px 20px;z-index:71;transform:translateY(104%);
+  transition:transform .28s cubic-bezier(.32,.72,.24,1);box-shadow:0 -10px 34px rgba(12,24,40,.16);
+}
+.sheet.show{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:#D5DEE9;margin:0 auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.sheet-head h3{margin:0;font-size:16px;font-weight:750}
+.sheet-task{font-size:11px;color:var(--ink-2);background:#F4F7FB;border-radius:10px;padding:9px 11px;margin-bottom:11px;line-height:1.4}
+.photo-row{display:flex;gap:7px;margin-bottom:11px}
+.photo-add{
+  width:60px;height:60px;border-radius:11px;border:1.5px dashed #C3CFDF;background:#F8FAFD;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:9px;font-weight:700;color:var(--ink-3);cursor:pointer;
+}
+.photo-add .ic{width:17px;height:17px}
+.photo-ph{
+  width:60px;height:60px;border-radius:11px;background:#EAF0F8;border:1px solid var(--line);
+  display:grid;place-items:center;color:#A0AEC0;font-size:9px;font-weight:600;
+}
+.photo-ph.filled{background:var(--green-soft);color:var(--green);border-color:#BFE7D6}
+.report-opts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:11px}
+.report-opt{
+  padding:11px 10px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+  font-size:12px;font-weight:650;color:var(--ink);cursor:pointer;text-align:center;transition:.12s;
+}
+.report-opt.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.toast{
+  position:absolute;left:16px;right:16px;bottom:88px;z-index:90;background:rgba(15,34,56,.95);
+  color:#fff;font-size:11.5px;font-weight:600;line-height:1.4;padding:11px 13px;
+  border-radius:11px;text-align:center;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:none}
+
+/* ===== Tab bar ===== */
+.tabbar{
+  position:absolute;left:12px;right:12px;bottom:17px;height:62px;border-radius:20px;z-index:35;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+  box-shadow:0 10px 26px rgba(15,34,56,.12), inset 0 0 0 1px var(--line);
+  display:flex;align-items:center;justify-content:space-around;padding:0 6px;
+  opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s, transform .2s;
+}
+.tabbar.show{opacity:1;transform:none;pointer-events:auto}
+.tab{
+  display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
+  font-size:10px;font-weight:700;color:var(--ink-3);padding:7px 14px;border-radius:13px;cursor:pointer;transition:.13s;
+  -webkit-tap-highlight-color:transparent;
+}
+.tab .ic{width:20px;height:20px}
+.tab.active{color:var(--blue);background:var(--blue-soft)}
+
+/* ===== Responsive ===== */
+@media (max-width:960px){
+  html,body{height:100%;overflow:hidden}
+  .stage{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;max-width:none;height:100dvh;min-height:0}
+  .side{flex:0 0 auto;width:100%;max-width:none;padding:9px 12px 8px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);z-index:60}
+  .kicker,.side h1,.lead,.note,.specs{display:none}
+  .brand{margin-top:0;gap:8px}
+  .brand-mark{width:29px;height:29px;border-radius:9px}
+  .brand-mark .ic{width:17px;height:17px}
+  .brand b{font-size:13px}
+  .brand div span{font-size:9px}
+  .screens{margin-top:7px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .screens::-webkit-scrollbar{display:none}
+  .screens .grp{display:none}
+  .screen-btn{flex:0 0 auto;width:auto;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:11.5px;white-space:nowrap}
+  .screen-btn .num{display:none}
+  .screen-btn.active{background:var(--blue-soft);color:var(--blue);border-color:#C7DAFF;box-shadow:none}
+  .device-wrap{flex:1;min-height:0;width:100%;padding:8px 8px 0;align-items:stretch}
+  .device{width:min(100%,430px);height:100%;max-height:100%;border-radius:28px 28px 0 0;padding:5px 5px 0}
+  .device-inner{border-radius:23px 23px 0 0}
+  .island{display:none}
+  .statusbar{height:42px;padding:11px 18px 0}
+  .screen{padding-top:46px}
+  .screen.has-tab{padding-bottom:96px}
+}
+@media (max-height:890px) and (min-width:961px){
+  .device{transform:scale(.9)}
+}
+@media (max-height:800px) and (min-width:961px){
+  .device{transform:scale(.8)}
+  .side h1{font-size:26px;margin-top:15px}
+  .screens{margin-top:13px}
+  .screen-btn{padding:6px 9px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="m4.2 6.5 15.6 9"/><path d="m19.8 6.5-15.6 9"/><path d="m9.5 3.5 2.5 2 2.5-2"/><path d="m9.5 20.5 2.5-2 2.5 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.3a4 4 0 0 0-1.2-2.8L19 9h-5v8h1"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L8 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-4l-1.5-2Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14"/><path d="M15 6v14"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.4 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 2Z"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+  </defs>
+</svg>
+
+<div class="stage">
+  <aside class="side">
+    <div class="kicker"><i></i>Интерактивный прототип · 23.12.2026</div>
+    <div class="brand">
+      <span class="brand-mark"><svg class="ic"><use href="#i-snow"/></svg></span>
+      <div><b>ДорСервис</b><span>содержание дорог · Петропавловск-Камчатский</span></div>
+    </div>
+    <h1>Приложение для бригад и диспетчерской</h1>
+    <p class="lead">Макет мобильного приложения и пульта диспетчера: выход на смену, наряды по участкам, 5 секторов, погода и журнал работ. Цифры и адреса взяты из ваших файлов — реестра площадей и декабрьских листов.</p>
+
+    <nav class="screens" aria-label="Экраны макета">
+      <div class="grp">Сотрудник</div>
+      <button class="screen-btn" data-go="login"><span class="num">01</span>Вход</button>
+      <button class="screen-btn active" data-go="home"><span class="num">02</span>Моя смена</button>
+      <button class="screen-btn" data-go="checkin"><span class="num">03</span>Выход на смену</button>
+      <button class="screen-btn" data-go="tasks"><span class="num">04</span>Наряды</button>
+      <button class="screen-btn" data-go="map"><span class="num">05</span>Сектора</button>
+      <button class="screen-btn" data-go="finish"><span class="num">06</span>Сдача смены</button>
+      <button class="screen-btn" data-go="profile"><span class="num">07</span>Профиль</button>
+      <div class="grp">Диспетчер и руководитель</div>
+      <button class="screen-btn" data-go="dispatch"><span class="num">08</span>Пульт диспетчера</button>
+      <button class="screen-btn" data-go="manager"><span class="num">09</span>Сводка за неделю</button>
+    </nav>
+
+    <div class="note">
+      <b id="note-title">Моя смена</b>
+      <span id="note-text">Экран сотрудника: погода и дорожная обстановка, изменение плана от диспетчера, отметка выхода, быстрые действия и наряды на смену.</span>
+    </div>
+
+    <dl class="specs">
+      <div><dt>Формат</dt><dd>PWA, установка из браузера</dd></div>
+      <div><dt>Связь</dt><dd>очередь отметок, отправка при сети</dd></div>
+      <div><dt>GPS</dt><dd>статусы по секторам, метка опционально</dd></div>
+      <div><dt>Отчётность</dt><dd>журнал работ, выгрузка .xlsx</dd></div>
+    </dl>
+  </aside>
+
+  <main class="device-wrap">
+    <div class="device" id="device">
+      <div class="device-inner">
+
+        <div class="statusbar">
+          <span class="sb-time">07:04</span>
+          <div class="island"></div>
+          <span class="sb-icons">
+            <svg width="16" height="11" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="1" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.5a9.5 9.5 0 0 1 13 0"/><path d="M4 7.2a6 6 0 0 1 8 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+            <svg width="23" height="11" viewBox="0 0 24 12"><rect x="0.7" y="0.7" width="20" height="10.6" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/><rect x="2.4" y="2.4" width="14" height="7.2" rx="1.8" fill="currentColor"/><path d="M22.3 4v4a2 2 0 0 0 0-4Z" fill="currentColor" fill-opacity=".5"/></svg>
+          </span>
+        </div>
+
+        <div class="app">
+
+          <!-- 01 Login -->
+          <section class="screen" id="s-login">
+            <div class="login-wrap">
+              <div class="login-logo"><svg class="ic"><use href="#i-snow"/></svg></div>
+              <div class="login-name">ДорСервис</div>
+              <div class="login-tag">вход для сотрудников · Петропавловск-Камчатский</div>
+              <div class="login-form">
+                <label class="field">
+                  <span>Номер телефона</span>
+                  <input value="+7 914 000-41-20" inputmode="tel" aria-label="Номер телефона">
+                </label>
+                <div class="field">
+                  <span>Код из SMS</span>
+                  <div class="code-row">
+                    <span class="code-box">1</span><span class="code-box">2</span><span class="code-box">3</span><span class="code-box">4</span>
+                    <span class="code-hint">ещё 4 минуты</span>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-xl" data-action="login">Войти</button>
+                <p class="login-note">Устройство запоминается — при следующем входе код не нужен.</p>
+              </div>
+              <div class="login-foot">ДорСервис 0.4 · сборка 23.12.2026</div>
+            </div>
+          </section>
+
+          <!-- 02 Home -->
+          <section class="screen has-tab active" id="s-home" data-tab="home">
+            <div class="topbar">
+              <div class="who">
+                <div class="avatar">СМ</div>
+                <div>
+                  <b>Сергей, доброе утро</b>
+                  <span>водитель КДМ · таб. 014 · бригада №2</span>
+                </div>
+              </div>
+              <button class="icon-btn" data-action="bell" aria-label="Уведомления">
+                <svg class="ic"><use href="#i-bell"/></svg><span class="dot"></span>
+              </button>
+            </div>
+
+            <div class="weather-card" id="weather-card">
+              <i class="w-flake" style="left:8%;animation-duration:5.6s;animation-delay:-1.2s"></i>
+              <i class="w-flake" style="left:20%;width:3px;height:3px;animation-duration:6.4s;animation-delay:-3.4s"></i>
+              <i class="w-flake" style="left:37%;animation-duration:5.1s;animation-delay:-0.6s"></i>
+              <i class="w-flake" style="left:54%;width:5px;height:5px;animation-duration:6.8s;animation-delay:-4.1s"></i>
+              <i class="w-flake" style="left:67%;animation-duration:5.9s;animation-delay:-2.2s"></i>
+              <i class="w-flake" style="left:81%;width:3px;height:3px;animation-duration:6.2s;animation-delay:-5.0s"></i>
+              <i class="w-flake" style="left:92%;animation-duration:5.4s;animation-delay:-2.8s"></i>
+              <div class="weather-main">
+                <span class="w-temp">−8°</span>
+                <div class="w-desc">
+                  <b>Снег, ветер 12 м/с</b>
+                  <span>Покрытие: снежный накат</span>
+                </div>
+                <div class="w-badge">ПГС<span>посыпка</span></div>
+              </div>
+              <div class="w-extra">
+                <b>Видимость 4 км · ночью до −12°</b><br>
+                На спусках и перекрёстках возможен гололёд. Рекомендована посыпка ПГС, усилить на ул. Ленина и Рябиковской.
+              </div>
+              <button class="w-toggle" data-action="weather">
+                <span id="weather-toggle-text">Подробнее о погоде</span>
+                <svg class="ic w-arrow" style="width:14px;height:14px"><use href="#i-chev"/></svg>
+              </button>
+            </div>
+
+            <div class="notice" id="plan-notice">
+              <div class="n-tx">
+                <b>План изменён в 06:40</b>
+                <span class="n-sub">Добавлена посыпка ПГС · ул. Ленина, 8–10</span>
+              </div>
+              <button class="link" data-go="tasks">Открыть</button>
+            </div>
+
+            <div class="card shift-card" id="shift-card"></div>
+
+            <div class="quick-row">
+              <button class="quick-btn" data-action="call">
+                <span class="qi blue"><svg class="ic"><use href="#i-phone"/></svg></span>
+                <span><b>Диспетчер</b><span>Кандауров А. Н.</span></span>
+              </button>
+              <button class="quick-btn" data-action="report">
+                <span class="qi amber"><svg class="ic"><use href="#i-warn"/></svg></span>
+                <span><b>Проблема</b><span>помощь, поломка</span></span>
+              </button>
+            </div>
+
+            <div class="stats">
+              <div><b id="stat-total">4</b><span>наряда</span></div>
+              <div><b id="stat-done">1</b><span>выполнено</span></div>
+              <div><b>64%</b><span>сектор 3</span></div>
+            </div>
+
+            <div class="sec-head">
+              <h3>Наряды на смену</h3>
+              <button class="link" data-go="tasks">Все 4 →</button>
+            </div>
+            <div class="list-card" id="home-tasks"></div>
+
+            <div class="sec-head">
+              <h3>Бригада №2</h3>
+              <span class="hint">сектор 3 · Рябиковская</span>
+            </div>
+            <div class="card crew">
+              <div class="crew-top"><b>КДМ-1, погрузчик · 4 рабочих</b><span>5 человек</span></div>
+              <div class="crew-line">
+                <div class="avatars"><span>СМ</span><span>ГП</span><span>ЛИ</span><span>ТД</span><span>+1</span></div>
+                <span class="crew-meta">Диспетчер: Кандауров А. Н.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 Check-in -->
+          <section class="screen" id="s-checkin">
+            <div class="nav-head">
+              <button class="icon-btn" data-go="home" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+              <h2>Выход на смену</h2>
+              <span class="nav-spacer"></span>
+            </div>
+
+            <div class="check-intro">
+              <h3>Отметьте пункты перед выходом</h3>
+              <p>Диспетчер увидит время выхода и сектор. Отметка сохранится на телефоне и уйдёт при появлении связи.</p>
+            </div>
+
+            <div class="kv">
+              <div class="kv-row"><span>Сектор</span><b>3 · Рябиковская</b></div>
+              <div class="kv-row"><span>Бригада</span><b>№2 · 5 человек</b></div>
+              <div class="kv-row"><span>Смена</span><b class="mono">07:00 — 19:00</b></div>
+              <div class="kv-row"><span>Техника</span><b>КДМ-1 · А123ВС 41</b></div>
+            </div>
+
+            <div class="checklist" id="checklist">
+              <button class="check-item" data-check="0"><span class="check-box"><svg class="ic"><use href="#i-check"/></svg></span>Инструктаж по ТБ пройден</button>
+              <button class="check-item" data-check="1"><span class="check-box"><svg class="ic"><use href="#i-check"/></svg></span>Техника исправна, одометр записан</button>
+              <button class="check-item" data-check="2"><span class="check-box"><svg class="ic"><use href="#i-check"/></svg></span>Связь с диспетчером проверена</button>
+            </div>
+
+            <div class="tip">
+              <svg class="ic"><use href="#i-pin"/></svg>
+              <div>
+                <b>GPS на участке нестабилен</b>
+                Из-за глушилки координаты могут не прийти. Смена и наряды привязаны к сектору — на отметку это не влияет.
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-xl" data-action="confirm-shift">Подтвердить выход</button>
+            <p class="micro">Время выхода: 07:04</p>
+          </section>
+
+          <!-- 04 Tasks -->
+          <section class="screen has-tab" id="s-tasks" data-tab="tasks">
+            <div class="page-head">
+              <h2>Наряды</h2>
+              <span class="date">23 декабря · смена 3</span>
+            </div>
+
+            <div class="card progress-card">
+              <div class="pb-row">
+                <span id="task-progress-label">1 из 4 выполнено</span>
+                <b id="task-progress-pct">25%</b>
+              </div>
+              <div class="bar"><i id="task-progress-bar" style="width:25%"></i></div>
+            </div>
+
+            <div class="seg" id="task-filter">
+              <button class="seg-btn active" data-filter="all">Все</button>
+              <button class="seg-btn" data-filter="todo">К выполнению</button>
+              <button class="seg-btn" data-filter="done">Выполнено</button>
+            </div>
+
+            <div id="task-list"></div>
+          </section>
+
+          <!-- 05 Map -->
+          <section class="screen has-tab" id="s-map" data-tab="map">
+            <div class="page-head">
+              <h2>Сектора</h2>
+              <span class="date">85,5 км · 455 933 м²</span>
+            </div>
+
+            <div class="card map-card">
+              <div class="map-head">
+                <b>Ленинский район</b>
+                <span>статус на 07:12</span>
+              </div>
+              <svg class="cluster-map" viewBox="0 0 320 236" aria-label="Схема 5 секторов">
+                <rect width="320" height="236" fill="#F2F7FD"/>
+                <path d="M236 236 C 246 202 264 188 320 174 L320 236 Z" fill="#D8E9FA"/>
+                <text x="306" y="229" text-anchor="end" font-size="7" fill="#7E9CBB">Авачинская бухта</text>
+
+                <g class="sg" data-sector="1">
+                  <path d="M22 62 L88 26 L142 40 L150 86 L112 112 L58 108 L26 88 Z" fill="#D8F0E2" stroke="#A6DFC0" stroke-width="1.5"/>
+                  <text x="80" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#0F2238">1</text>
+                  <text x="80" y="79" text-anchor="middle" font-size="7.5" fill="#3F6B58">Завойко</text>
+                </g>
+                <g class="sg" data-sector="2">
+                  <path d="M142 40 L222 30 L284 58 L270 106 L214 120 L150 86 Z" fill="#D8F0E2" stroke="#A6DFC0" stroke-width="1.5"/>
+                  <text x="212" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#0F2238">2</text>
+                  <text x="212" y="79" text-anchor="middle" font-size="7.5" fill="#3F6B58">Океанская</text>
+                </g>
+                <g class="sg" data-sector="3">
+                  <path d="M58 108 L112 112 L150 86 L214 120 L206 162 L146 178 L84 168 L46 138 Z" fill="#FDEFD5" stroke="#F0CA86" stroke-width="1.5"/>
+                  <text x="120" y="131" text-anchor="middle" font-size="12" font-weight="700" fill="#0F2238">3</text>
+                  <text x="120" y="143" text-anchor="middle" font-size="7.5" fill="#7A6126">Рябиковская</text>
+                  <circle cx="176" cy="148" r="10" fill="#2563EB" opacity=".18"/>
+                  <circle cx="176" cy="148" r="5" fill="#2563EB" stroke="#fff" stroke-width="2"/>
+                </g>
+                <g class="sg" data-sector="4">
+                  <path d="M84 168 L146 178 L206 162 L214 214 L164 234 L96 220 L66 190 Z" fill="#D8F0E2" stroke="#A6DFC0" stroke-width="1.5"/>
+                  <text x="140" y="197" text-anchor="middle" font-size="12" font-weight="700" fill="#0F2238">4</text>
+                  <text x="140" y="209" text-anchor="middle" font-size="7.5" fill="#3F6B58">Пономарева</text>
+                </g>
+                <g class="sg" data-sector="5">
+                  <path d="M214 120 L270 106 L302 132 L294 186 L250 216 L214 214 L206 162 Z" fill="#FBE1E3" stroke="#EFAFB4" stroke-width="1.5"/>
+                  <text x="252" y="159" text-anchor="middle" font-size="12" font-weight="700" fill="#0F2238">5</text>
+                  <text x="252" y="171" text-anchor="middle" font-size="7.5" fill="#8A4B50">Центр</text>
+                </g>
+
+                <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".92">
+                  <path d="M40 46 C 100 70 150 70 230 44"/>
+                  <path d="M30 120 C 90 130 170 120 282 132"/>
+                  <path d="M78 190 C 130 180 200 180 286 196"/>
+                  <path d="M112 20 C 130 90 132 150 122 234"/>
+                  <path d="M230 40 C 220 100 228 160 220 230"/>
+                </g>
+                <text x="10" y="228" font-size="7.5" fill="#7E8FA3">● вы здесь · сектор 3</text>
+              </svg>
+              <div class="legend">
+                <span><i class="lg-green"></i>убрано</span>
+                <span><i class="lg-amber"></i>в работе</span>
+                <span><i class="lg-red"></i>надо ехать</span>
+                <span><i class="lg-blue"></i>вы здесь</span>
+              </div>
+              <p class="map-note">
+                <svg class="ic"><use href="#i-pin"/></svg>
+                <span>Статусы ведут диспетчер и бригады по участкам. GPS-метка добавляется, если связь есть.</span>
+              </p>
+            </div>
+
+            <div class="sec-head">
+              <h3>По секторам</h3>
+              <span class="hint">участки · готовность</span>
+            </div>
+            <div class="list-card">
+              <div class="sector-row">
+                <b>Сектор 1 · Завойко</b>
+                <span class="tag tag-done">Убрано</span>
+                <span class="sub">16 из 19 участков · 84%</span>
+                <div class="bar"><i class="green" style="width:84%"></i></div>
+              </div>
+              <div class="sector-row">
+                <b>Сектор 2 · Океанская</b>
+                <span class="tag tag-done">Убрано</span>
+                <span class="sub">14 из 18 участков · 76%</span>
+                <div class="bar"><i class="green" style="width:76%"></i></div>
+              </div>
+              <div class="sector-row">
+                <b>Сектор 3 · Рябиковская</b>
+                <span class="tag tag-active">В работе</span>
+                <span class="sub">12 из 19 · 62% · вы здесь</span>
+                <div class="bar"><i class="amber" style="width:62%"></i></div>
+              </div>
+              <div class="sector-row">
+                <b>Сектор 4 · Пономарева</b>
+                <span class="tag tag-done">Убрано</span>
+                <span class="sub">17 из 19 участков · 91%</span>
+                <div class="bar"><i class="green" style="width:91%"></i></div>
+              </div>
+              <div class="sector-row">
+                <b>Сектор 5 · Центр</b>
+                <span class="tag tag-need">Надо ехать</span>
+                <span class="sub">7 из 18 · 38% · 2 адреса без бригады</span>
+                <div class="bar"><i class="red" style="width:38%"></i></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 06 Finish -->
+          <section class="screen" id="s-finish">
+            <div class="nav-head">
+              <button class="icon-btn" data-go="home" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></button>
+              <h2>Сдача смены</h2>
+              <span class="nav-spacer"></span>
+            </div>
+
+            <div class="check-hero">
+              <span class="ch-ic"><svg class="ic"><use href="#i-check"/></svg></span>
+              <div>
+                <b>Смена 3 · сектор 3</b>
+                <span>Проверьте итоги и передайте участок ночной смене</span>
+              </div>
+            </div>
+
+            <div class="card sum-card">
+              <div class="sum-top"><span>Время</span><b>07:04 — 19:00 · 11 ч 56 мин</b></div>
+              <div class="sum-nums">
+                <div><b>4 / 4</b><span>нарядов</span></div>
+                <div><b>4,2 км</b><span>объём</span></div>
+                <div><b>6</b><span>фото</span></div>
+              </div>
+            </div>
+
+            <div class="card done-list">
+              <div class="done-row"><span>Очистка плугом · Рябиковская</span><b>1,2 км</b></div>
+              <div class="done-row"><span>Посыпка ПГС · Ленина, 8–10</span><b>4 000 м²</b></div>
+              <div class="done-row"><span>Вывоз снега · Пономарева, 2–8</span><b>340 м³</b></div>
+              <div class="done-row"><span>Тротуары · Драбкина</span><b>1,8 км</b></div>
+            </div>
+
+            <div class="card xfer">
+              <div class="xfer-top">
+                <div><b>Передать ночной смене</b><span>Бригада №4 · Дмитрий Соколов</span></div>
+                <button class="switch on" id="xfer-switch" data-action="xfer" aria-label="Передать смену" aria-pressed="true"></button>
+              </div>
+              <p class="xfer-note">Сектор 3, наряды и замечания перейдут в смену 4 автоматически.</p>
+            </div>
+
+            <label class="field">
+              <span>Замечания по смене</span>
+              <input placeholder="Вал у д. 18, нужен шнекоротор">
+            </label>
+
+            <button class="btn btn-primary btn-xl" data-action="finish-shift">Завершить смену</button>
+            <p class="micro">Отчёт уйдёт диспетчеру после завершения</p>
+          </section>
+
+          <!-- 07 Profile -->
+          <section class="screen has-tab" id="s-profile" data-tab="profile">
+            <div class="page-head"><h2>Профиль</h2></div>
+
+            <div class="card prof-head">
+              <div class="prof-ava">СМ</div>
+              <div>
+                <b>Мельник Сергей Викторович</b>
+                <span>водитель КДМ-1 · таб. 014 · бригада №2</span>
+              </div>
+            </div>
+
+            <div class="card prof-list">
+              <button class="prof-row" data-action="install">
+                <span class="pr-ic blue"><svg class="ic"><use href="#i-download"/></svg></span>
+                <span class="pr-tx"><b>Установить на телефон</b><span>PWA · значок на рабочем столе</span></span>
+                <span class="tag tag-planned">Установить</span>
+              </button>
+              <div class="prof-row static">
+                <span class="pr-ic green"><svg class="ic"><use href="#i-check"/></svg></span>
+                <span class="pr-tx"><b>Синхронизация</b><span>отправлено всё · 4 отметки, 2 фото</span></span>
+                <span class="tag tag-done">Онлайн</span>
+              </div>
+              <div class="prof-row static">
+                <span class="pr-ic amber"><svg class="ic"><use href="#i-pin"/></svg></span>
+                <span class="pr-tx"><b>Без GPS</b><span>привязка к сектору и участку</span></span>
+                <span class="tag tag-done">Вкл</span>
+              </div>
+              <button class="prof-row" data-action="call">
+                <span class="pr-ic violet"><svg class="ic"><use href="#i-phone"/></svg></span>
+                <span class="pr-tx"><b>Диспетчерская</b><span>Кандауров А. Н. · доб. 12</span></span>
+                <span class="pr-chev"><svg class="ic"><use href="#i-chev"/></svg></span>
+              </button>
+            </div>
+            <p class="micro" style="margin-top:16px">ДорСервис 0.4 · прототип</p>
+          </section>
+
+          <!-- 08 Dispatcher -->
+          <section class="screen" id="s-dispatch">
+            <div class="nav-head">
+              <button class="icon-btn" data-go="home" aria-label="К экрану сотрудника"><svg class="ic"><use href="#i-back"/></svg></button>
+              <h2>Пульт диспетчера</h2>
+              <span class="h-meta">23.12 · вт</span>
+            </div>
+
+            <div class="dsum">
+              <div><b>4</b><span>бригады</span></div>
+              <div><b>18</b><span>человек</span></div>
+              <div><b>7</b><span>машин</span></div>
+            </div>
+
+            <div class="notice red" id="dispatch-alert">
+              <div class="n-tx">
+                <b>Сектор 5 — 2 участка без бригады</b>
+                <span class="n-sub">ул. Советская, ул. Ленина</span>
+              </div>
+            </div>
+
+            <div class="sec-head">
+              <h3>Сектора и бригады</h3>
+              <span class="hint">смена 3</span>
+            </div>
+            <div class="card ds-card">
+              <div class="dsec">
+                <div class="dsec-top"><b>Сектор 1 · Завойко</b><span class="tag tag-done">Убрано</span></div>
+                <div class="dsec-sub">19 участков · 84%</div>
+                <div class="bar"><i class="green" style="width:84%"></i></div>
+                <div class="dsec-crew"><span class="crew-tx"><b>Б1</b> · КДМ-2, погрузчик · 4 чел.</span></div>
+              </div>
+              <div class="dsec">
+                <div class="dsec-top"><b>Сектор 2 · Океанская</b><span class="tag tag-done">Убрано</span></div>
+                <div class="dsec-sub">18 участков · 76%</div>
+                <div class="bar"><i class="green" style="width:76%"></i></div>
+                <div class="dsec-crew"><span class="crew-tx"><b>Б2</b> · КДМ-1, самосвал · 4 чел.</span></div>
+              </div>
+              <div class="dsec">
+                <div class="dsec-top"><b>Сектор 3 · Рябиковская</b><span class="tag tag-active">В работе</span></div>
+                <div class="dsec-sub">19 участков · 62%</div>
+                <div class="bar"><i class="amber" style="width:62%"></i></div>
+                <div class="dsec-crew"><span class="crew-tx"><b>Б2</b> · КДМ-1, плуг · 2 рабочих</span></div>
+              </div>
+              <div class="dsec">
+                <div class="dsec-top"><b>Сектор 4 · Пономарева</b><span class="tag tag-done">Убрано</span></div>
+                <div class="dsec-sub">19 участков · 91%</div>
+                <div class="bar"><i class="green" style="width:91%"></i></div>
+                <div class="dsec-crew"><span class="crew-tx"><b>Б4</b> · автогрейдер · 3 чел.</span></div>
+              </div>
+              <div class="dsec" id="dsec-5">
+                <div class="dsec-top"><b>Сектор 5 · Центр</b><span class="tag tag-need" id="dsec5-status">Надо ехать</span></div>
+                <div class="dsec-sub">18 участков · 38%</div>
+                <div class="bar"><i class="red" id="dsec5-bar" style="width:38%"></i></div>
+                <div class="dsec-crew" id="dsec5-crew">
+                  <span class="crew-empty">Бригада не назначена</span>
+                  <button class="btn btn-sm btn-soft" data-action="assign">Назначить Б3</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="micro" style="margin-top:12px;line-height:1.5">Изменение плана уходит бригадам сразу после назначения</p>
+          </section>
+
+          <!-- 09 Manager -->
+          <section class="screen" id="s-manager">
+            <div class="nav-head">
+              <button class="icon-btn" data-go="home" aria-label="К экрану сотрудника"><svg class="ic"><use href="#i-back"/></svg></button>
+              <h2>Сводка за неделю</h2>
+              <span class="h-meta">16–22.12</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi hl"><b>87%</b><span>средняя уборка за неделю</span></div>
+              <div class="kpi"><b>455 933 м²</b><span>площадь контракта</span></div>
+              <div class="kpi"><b>85,5 км</b><span>5 секторов · 93 участка</span></div>
+              <div class="kpi"><b>12 / 12</b><span>замечаний закрыто</span></div>
+            </div>
+
+            <div class="card week-card">
+              <div class="wc-head"><b>Уборка по дням</b><span>сектор × день</span></div>
+              <div class="heat">
+                <div class="heat-head" style="display:contents">
+                  <span></span><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span>
+                </div>
+                <div style="display:contents">
+                  <span class="heat-name">С1 Завойко</span>
+                  <span class="hc g"></span><span class="hc a today"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span>
+                </div>
+                <div style="display:contents">
+                  <span class="heat-name">С2 Океанская</span>
+                  <span class="hc g"></span><span class="hc g"></span><span class="hc g"></span><span class="hc a"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span>
+                </div>
+                <div style="display:contents">
+                  <span class="heat-name">С3 Рябиковская</span>
+                  <span class="hc a"></span><span class="hc a today"></span><span class="hc g"></span><span class="hc g"></span><span class="hc a"></span><span class="hc g"></span><span class="hc g"></span>
+                </div>
+                <div style="display:contents">
+                  <span class="heat-name">С4 Пономарева</span>
+                  <span class="hc g"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span><span class="hc g"></span>
+                </div>
+                <div style="display:contents">
+                  <span class="heat-name">С5 Центр</span>
+                  <span class="hc r"></span><span class="hc r today"></span><span class="hc a"></span><span class="hc g"></span><span class="hc a"></span><span class="hc a"></span><span class="hc g"></span>
+                </div>
+              </div>
+              <div class="heat-legend">
+                <span><i class="lg-green"></i>убрано</span>
+                <span><i class="lg-amber"></i>частично</span>
+                <span><i class="lg-red"></i>не выезжали</span>
+                <span>рамка — сегодня</span>
+              </div>
+            </div>
+
+            <div class="card journal">
+              <div class="j-head">
+                <span class="j-ic"><svg class="ic"><use href="#i-doc"/></svg></span>
+                <div><b>Журнал производства работ</b><span>22.12.2026 · собирается автоматически</span></div>
+              </div>
+              <div class="j-table">
+                <div class="j-row"><span>Очистка проезжей части плугом · Рябиковская</span><b>27 758 м²</b></div>
+                <div class="j-row"><span>Посыпка ПГС · ул. Ленина, 8–10</span><b>4 000 м²</b></div>
+                <div class="j-row"><span>Вывоз снега · Пономарева, 2–8</span><b>340 м³</b></div>
+                <div class="j-row"><span>Очистка тротуаров · Драбкина</span><b>1,8 км</b></div>
+              </div>
+              <p class="j-more">Строки собираются из нарядов и отметок бригад: место работ, вид работ, время, объём, машины, рабочие, ответственный.</p>
+              <div class="j-actions">
+                <button class="btn btn-sm btn-soft" data-action="journal">Выгрузить .xlsx</button>
+                <button class="btn btn-sm btn-outline" data-action="journal">Отправить заказчику</button>
+              </div>
+            </div>
+
+            <p class="micro" style="margin-top:11px;line-height:1.5">За неделю видно, где убирали, где нет и куда ехать</p>
+          </section>
+
+        </div><!-- /app -->
+
+        <nav class="tabbar show" id="tabbar" aria-label="Навигация">
+          <button class="tab active" data-go="home"><svg class="ic"><use href="#i-home"/></svg>Смена</button>
+          <button class="tab" data-go="tasks"><svg class="ic"><use href="#i-list"/></svg>Наряды</button>
+          <button class="tab" data-go="map"><svg class="ic"><use href="#i-map"/></svg>Сектора</button>
+          <button class="tab" data-go="profile"><svg class="ic"><use href="#i-user"/></svg>Профиль</button>
+        </nav>
+
+        <div class="sheet-backdrop" id="sheet-backdrop" data-action="close-sheet"></div>
+
+        <div class="sheet" id="complete-sheet">
+          <div class="grab"></div>
+          <div class="sheet-head">
+            <h3>Работа выполнена</h3>
+            <button class="icon-btn" data-action="close-sheet" aria-label="Закрыть"><svg class="ic"><use href="#i-back"/></svg></button>
+          </div>
+          <div class="sheet-task" id="sheet-task-name"></div>
+          <label class="field"><span>Объём / что сделано</span><input id="complete-volume" value="1,2 км"></label>
+          <div class="photo-row">
+            <button class="photo-add" data-action="photo"><svg class="ic"><use href="#i-camera"/></svg>Фото</button>
+            <div class="photo-ph">фото</div>
+            <div class="photo-ph">фото</div>
+          </div>
+          <label class="field"><span>Комментарий диспетчеру</span><input id="complete-note" placeholder="Вал у д. 18, нужен шнекоротор"></label>
+          <button class="btn btn-primary" data-action="confirm-task">Подтвердить</button>
+        </div>
+
+        <div class="sheet" id="report-sheet">
+          <div class="grab"></div>
+          <div class="sheet-head">
+            <h3>Сообщить о проблеме</h3>
+            <button class="icon-btn" data-action="close-sheet" aria-label="Закрыть"><svg class="ic"><use href="#i-back"/></svg></button>
+          </div>
+          <div class="sheet-task">Диспетчер увидит сообщение и ваш сектор. Можно добавить комментарий и фото.</div>
+          <div class="report-opts" id="report-opts">
+            <button class="report-opt active" data-report="Нужна помощь">Нужна помощь</button>
+            <button class="report-opt" data-report="Поломка техники">Поломка техники</button>
+            <button class="report-opt" data-report="ДТП / перекрытие">ДТП / перекрытие</button>
+            <button class="report-opt" data-report="Другое">Другое</button>
+          </div>
+          <label class="field"><span>Комментарий</span><input id="report-note" placeholder="Что случилось и где"></label>
+          <button class="btn btn-primary" data-action="send-report">Отправить диспетчеру</button>
+        </div>
+
+        <div class="toast" id="toast"></div>
+        <div class="home-indicator"></div>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const SCREEN_META = {
+    login:    { title: 'Вход', note: 'Вход по номеру и коду из SMS. Устройство запоминается — повторный вход без кода.' },
+    home:     { title: 'Моя смена', note: 'Экран сотрудника: погода и дорожная обстановка, изменение плана от диспетчера, отметка выхода, быстрые действия и наряды на смену.' },
+    checkin:  { title: 'Выход на смену', note: 'Чек-лист перед выходом. Время и сектор фиксируются в журнале смены — GPS для отметки не требуется.' },
+    tasks:    { title: 'Наряды', note: 'Наряды на смену: участок, вид работ, объём, техника. Статусы — приступить / выполнено, с объёмом, фото и комментарием.' },
+    map:      { title: 'Сектора', note: '5 секторов Ленинского района с прогрессом по участкам. Статусы ведут диспетчер и бригады, GPS — опционально.' },
+    finish:   { title: 'Сдача смены', note: 'Итоги смены, замечания и передача сектора следующей бригаде.' },
+    profile:  { title: 'Профиль', note: 'Установка PWA, состояние синхронизации и связь с диспетчерской.' },
+    dispatch: { title: 'Пульт диспетчера', note: 'Распределение бригад и техники по 5 секторам. Изменение плана сразу уходит сотрудникам.' },
+    manager:  { title: 'Сводка за неделю', note: 'Средняя уборка по секторам и дням, замечания и журнал производства работ в формате текущей таблицы.' }
+  };
+
+  const STATUS_META = {
+    planned: { label: 'Запланировано', tag: 'tag-planned', mini: 'План' },
+    active:  { label: 'В работе', tag: 'tag-active', mini: 'В работе' },
+    need:    { label: 'Надо ехать', tag: 'tag-need', mini: 'Надо ехать' },
+    done:    { label: 'Выполнено', tag: 'tag-done', mini: 'Готово' }
+  };
+
+  const SECTOR_INFO = {
+    1: 'Завойко · убрано 84%',
+    2: 'Океанская · убрано 76%',
+    3: 'Рябиковская · в работе, 62%',
+    4: 'Пономарева · убрано 91%',
+    5: 'Центр · надо ехать, 38%'
+  };
+
+  const state = {
+    screen: 'home',
+    onShift: false,
+    shiftStart: null,
+    filter: 'all',
+    checklist: [false, false, false],
+    sheetTaskId: null,
+    assigned: false,
+    reportType: 'Нужна помощь',
+    tasks: [
+      { id: 1, order: 1, no: '03/12-1', title: 'Очистка проезжей части плугом', place: 'Рябиковская: Химиков — Комсомольская', meta: ['1,2 км', 'КДМ-1', '07:10–09:00'], status: 'active' },
+      { id: 2, order: 2, no: '03/12-2', title: 'Посыпка ПГС', place: 'ул. Ленина, 8–10', meta: ['4 000 м²', 'КДМ-1', 'пескосоль 1,2 т'], status: 'planned' },
+      { id: 3, order: 3, no: '03/12-3', title: 'Вывоз снега', place: 'ул. Пономарева, 2–8', meta: ['340 м³', 'погрузчик + 2 самосвала'], status: 'need', isNew: true },
+      { id: 4, order: 4, no: '03/12-4', title: 'Очистка тротуаров', place: 'ул. Драбкина', meta: ['1,8 км', '2 дор. рабочих'], status: 'done', doneNote: 'выполнено 09:02 · 2 фото' }
+    ]
+  };
+
+  let toastTimer = null;
+  let timerId = null;
+
+  function toast(message){
+    const el = $('#toast');
+    if(!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function go(id){
+    const target = document.getElementById('s-' + id);
+    if(!target) return;
+    state.screen = id;
+    $$('.screen').forEach(s => s.classList.toggle('active', s === target));
+    target.scrollTop = 0;
+    $$('.screen-btn').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    const tab = target.dataset.tab;
+    $('#tabbar').classList.toggle('show', !!tab);
+    $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.go === tab));
+    const meta = SCREEN_META[id];
+    if(meta){
+      $('#note-title').textContent = meta.title;
+      $('#note-text').textContent = meta.note;
+    }
+    $('#device').dataset.screen = id;
+  }
+
+  function renderShiftCard(){
+    const el = $('#shift-card');
+    if(!el) return;
+    if(!state.onShift){
+      el.classList.remove('on');
+      el.innerHTML = `
+        <div class="shift-top">
+          <span class="tag tag-planned">Смена 3 · 07:00–19:00</span>
+          <span class="tag tag-done" style="background:#F0F4FA;color:var(--ink-2)">Сектор 3</span>
+        </div>
+        <div class="shift-title">Смена не начата</div>
+        <p class="shift-sub">Бригада №2 · КДМ-1 (А123ВС 41) · отметка до 07:30</p>
+        <button class="btn btn-primary btn-xl" data-go="checkin">Выйти на смену</button>
+      `;
+    } else {
+      el.classList.add('on');
+      el.innerHTML = `
+        <div class="shift-top">
+          <span class="tag tag-done">Вы на смене</span>
+          <span class="tag tag-planned">Сектор 3</span>
+        </div>
+        <div class="shift-title"><span>Вы на смене</span><span class="timer" id="shift-timer">00:00</span></div>
+        <p class="shift-sub">Выход отмечен в 07:04 · бригада №2 · КДМ-1</p>
+        <div class="shift-actions">
+          <button class="btn btn-soft" data-go="checkin">Детали</button>
+          <button class="btn btn-primary" data-go="finish">Завершить смену</button>
+        </div>
+      `;
+    }
+  }
+
+  function renderStats(){
+    const total = state.tasks.length;
+    const done = state.tasks.filter(t => t.status === 'done').length;
+    $('#stat-total').textContent = total;
+    $('#stat-done').textContent = done;
+  }
+
+  function miniTask(t){
+    const sm = STATUS_META[t.status];
+    return `<div class="mini-task" data-go="tasks">
+      <span class="mt-num">${String(t.order).padStart(2, '0')}</span>
+      <div class="mt-tx"><b>${t.title}</b><span>${t.place}</span></div>
+      <span class="tag ${sm.tag}">${sm.mini}</span>
+    </div>`;
+  }
+
+  function renderHomeTasks(){
+    const order = { active: 0, need: 1, planned: 2, done: 3 };
+    const preview = [...state.tasks].sort((a, b) => order[a.status] - order[b.status]).slice(0, 2);
+    $('#home-tasks').innerHTML = preview.map(miniTask).join('');
+  }
+
+  function taskCard(t){
+    const sm = STATUS_META[t.status];
+    let action = '';
+    if(t.status === 'planned' || t.status === 'need'){
+      action = `<button class="btn btn-sm btn-soft" data-action="start-task" data-id="${t.id}">Приступить</button>`;
+    } else if(t.status === 'active'){
+      action = `<button class="btn btn-sm btn-primary" data-action="complete-task" data-id="${t.id}">Выполнено</button>`;
+    } else {
+      action = `<span class="task-done-note">${t.doneNote || 'выполнено'}</span>`;
+    }
+    return `<article class="card task ${t.status === 'done' ? 'finished' : ''}">
+      <div class="task-head">
+        <span class="task-no">№ ${t.no}</span>
+        <span class="tag ${sm.tag}">${sm.label}</span>
+        ${t.isNew ? '<span class="flag-new">добавлено 06:40</span>' : ''}
+      </div>
+      <div class="task-title">${t.title}</div>
+      <div class="task-place">${t.place}</div>
+      <div class="task-meta">${t.meta.join(' · ')}</div>
+      <div class="task-foot">${action}</div>
+    </article>`;
+  }
+
+  function renderTasks(){
+    const total = state.tasks.length;
+    const done = state.tasks.filter(t => t.status === 'done').length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    $('#task-progress-label').textContent = `${done} из ${total} выполнено`;
+    $('#task-progress-pct').textContent = pct + '%';
+    $('#task-progress-bar').style.width = pct + '%';
+
+    let list = state.tasks;
+    if(state.filter === 'todo') list = list.filter(t => t.status !== 'done');
+    if(state.filter === 'done') list = list.filter(t => t.status === 'done');
+
+    const root = $('#task-list');
+    if(!list.length){
+      root.innerHTML = `<div class="empty">здесь пока пусто</div>`;
+      return;
+    }
+    const order = { active: 0, need: 1, planned: 2, done: 3 };
+    root.innerHTML = [...list].sort((a, b) => order[a.status] - order[b.status]).map(taskCard).join('');
+  }
+
+  function renderAll(){
+    renderShiftCard();
+    renderStats();
+    renderHomeTasks();
+    renderTasks();
+  }
+
+  function startTimer(){
+    if(timerId) return;
+    timerId = setInterval(() => {
+      const el = $('#shift-timer');
+      if(!el || !state.onShift || !state.shiftStart) return;
+      const s = Math.floor((Date.now() - state.shiftStart) / 1000);
+      el.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
+  }
+
+  function toggleCheck(index, el){
+    state.checklist[index] = !state.checklist[index];
+    el.classList.toggle('done', state.checklist[index]);
+    el.classList.remove('miss');
+  }
+
+  function confirmShift(){
+    if(state.onShift){
+      toast('Смена уже идёт');
+      go('home');
+      return;
+    }
+    if(state.checklist.some(v => !v)){
+      $$('.check-item').forEach((el, i) => {
+        if(!state.checklist[i]){
+          el.classList.add('miss');
+          setTimeout(() => el.classList.remove('miss'), 420);
+        }
+      });
+      toast('Отметьте все пункты чек-листа');
+      return;
+    }
+    state.onShift = true;
+    state.shiftStart = Date.now();
+    renderShiftCard();
+    go('home');
+    startTimer();
+    toast('Выход отмечен · 07:04 · сектор 3');
+  }
+
+  function startTask(id){
+    const t = state.tasks.find(x => x.id === id);
+    if(!t) return;
+    t.status = 'active';
+    t.isNew = false;
+    renderAll();
+    toast('Наряд в работе');
+  }
+
+  function openCompleteSheet(id){
+    const t = state.tasks.find(x => x.id === id);
+    if(!t) return;
+    state.sheetTaskId = id;
+    $('#sheet-task-name').textContent = '№ ' + t.no + ' · ' + t.title + ' · ' + t.place;
+    $('#complete-volume').value = t.meta[0] || '';
+    $('#complete-note').value = '';
+    $$('#complete-sheet .photo-ph').forEach(p => { p.classList.remove('filled'); p.textContent = 'фото'; });
+    $('#sheet-backdrop').classList.add('show');
+    $('#complete-sheet').classList.add('show');
+  }
+
+  function openReportSheet(){
+    $('#report-note').value = '';
+    $$('.report-opt').forEach(b => b.classList.toggle('active', b.dataset.report === state.reportType));
+    $('#sheet-backdrop').classList.add('show');
+    $('#report-sheet').classList.add('show');
+  }
+
+  function closeSheet(){
+    $('#sheet-backdrop').classList.remove('show');
+    $$('.sheet').forEach(s => s.classList.remove('show'));
+  }
+
+  function confirmTask(){
+    const t = state.tasks.find(x => x.id === state.sheetTaskId);
+    if(t){
+      t.status = 'done';
+      t.isNew = false;
+      t.doneNote = 'выполнено сейчас · 1 фото';
+    }
+    closeSheet();
+    renderAll();
+    toast('Наряд закрыт · диспетчер увидел отметку');
+  }
+
+  function fillPhoto(){
+    const empty = $$('#complete-sheet .photo-ph').find(p => !p.classList.contains('filled'));
+    if(!empty){
+      toast('Фото уже добавлены');
+      return;
+    }
+    empty.classList.add('filled');
+    empty.textContent = 'фото ✓';
+    toast('Фото прикреплено');
+  }
+
+  function sendReport(){
+    const note = $('#report-note').value.trim();
+    closeSheet();
+    toast('Сообщение отправлено диспетчеру: ' + state.reportType + (note ? '' : ''));
+  }
+
+  function finishShift(){
+    state.onShift = false;
+    state.shiftStart = null;
+    renderShiftCard();
+    go('home');
+    toast('Смена завершена · отчёт отправлен');
+  }
+
+  function assignBrigade(){
+    if(state.assigned){
+      toast('Бригада уже назначена');
+      return;
+    }
+    state.assigned = true;
+    const crew = $('#dsec5-crew');
+    const status = $('#dsec5-status');
+    const bar = $('#dsec5-bar');
+    crew.innerHTML = '<span class="crew-tx"><b>Б3</b> · КДМ-1, 2 рабочих · 5 чел.</span>';
+    status.className = 'tag tag-active';
+    status.textContent = 'В работе';
+    bar.className = 'amber';
+    bar.style.width = '46%';
+    const alert = $('#dispatch-alert');
+    if(alert) alert.remove();
+    toast('Б3 направлена в сектор 5 · уведомление ушло бригаде');
+  }
+
+  function toggleWeather(btn){
+    const card = $('#weather-card');
+    const open = card.classList.toggle('open');
+    const label = $('#weather-toggle-text');
+    if(label) label.textContent = open ? 'Свернуть' : 'Подробнее о погоде';
+    if(open) toast('Прогноз обновлён в 07:00 · ПГС рекомендована');
+  }
+
+  document.addEventListener('click', (e) => {
+    const checkEl = e.target.closest('[data-check]');
+    if(checkEl){
+      toggleCheck(Number(checkEl.dataset.check), checkEl);
+      return;
+    }
+
+    const filterEl = e.target.closest('[data-filter]');
+    if(filterEl){
+      state.filter = filterEl.dataset.filter;
+      $$('.seg-btn').forEach(b => b.classList.toggle('active', b === filterEl));
+      renderTasks();
+      return;
+    }
+
+    const reportEl = e.target.closest('[data-report]');
+    if(reportEl){
+      state.reportType = reportEl.dataset.report;
+      $$('.report-opt').forEach(b => b.classList.toggle('active', b === reportEl));
+      return;
+    }
+
+    const goEl = e.target.closest('[data-go]');
+    if(goEl){
+      go(goEl.dataset.go);
+      return;
+    }
+
+    const actEl = e.target.closest('[data-action]');
+    if(actEl){
+      const action = actEl.dataset.action;
+      if(action === 'login'){ go('home'); toast('Добро пожаловать'); }
+      else if(action === 'bell'){ toast('Новых уведомлений нет'); }
+      else if(action === 'weather'){ toggleWeather(actEl); }
+      else if(action === 'confirm-shift'){ confirmShift(); }
+      else if(action === 'start-task'){ startTask(Number(actEl.dataset.id)); }
+      else if(action === 'complete-task'){ openCompleteSheet(Number(actEl.dataset.id)); }
+      else if(action === 'close-sheet'){ closeSheet(); }
+      else if(action === 'photo'){ fillPhoto(); }
+      else if(action === 'confirm-task'){ confirmTask(); }
+      else if(action === 'report'){ openReportSheet(); }
+      else if(action === 'send-report'){ sendReport(); }
+      else if(action === 'finish-shift'){ finishShift(); }
+      else if(action === 'xfer'){
+        const on = actEl.classList.toggle('on');
+        actEl.setAttribute('aria-pressed', String(on));
+        toast(on ? 'Смена будет передана бригаде №4' : 'Передача отключена');
+      }
+      else if(action === 'install'){ toast('В прототипе: установка на экран из браузера'); }
+      else if(action === 'call'){ toast('Диспетчерская · Кандауров А. Н. · доб. 12 (прототип)'); }
+      else if(action === 'assign'){ assignBrigade(); }
+      else if(action === 'journal'){ toast('Журнал за 22.12 · 14 строк (прототип)'); }
+      return;
+    }
+
+    const sg = e.target.closest('.sg');
+    if(sg){
+      toast('Сектор ' + sg.dataset.sector + ' · ' + SECTOR_INFO[Number(sg.dataset.sector)]);
+    }
+  });
+
+  renderAll();
+  const initial = (location.hash || '').replace('#', '');
+  go(SCREEN_META[initial] ? initial : 'home');
+})();
+</script>
+</body>
+</html>
